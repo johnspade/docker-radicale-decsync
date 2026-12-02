@@ -38,7 +38,7 @@ def test_process(host):
 
 
 def test_port(host):
-    assert host.check_output("curl -s -o /dev/null -w '%{http_code}' http://localhost:5232") == "302"
+    assert host.check_output("curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-connrefused http://localhost:5232") == "302"
 
 
 def test_version(host):
