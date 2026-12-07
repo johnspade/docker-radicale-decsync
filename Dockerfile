@@ -29,21 +29,13 @@ RUN install_packages \
         git \
         openssh-client \
         gosu \
-        wget \
         python3-minimal \
         python3-venv \
         python3-pip \
         passwd \
-    && install_packages \
-        gcc \
-        python3-dev \
-        libffi-dev \
-        libc-dev-bin \
     && python3 -m venv /venv \
-    && /venv/bin/pip install --no-cache-dir radicale==$VERSION passlib[bcrypt] \
+    && /venv/bin/pip install --no-cache-dir "radicale[bcrypt,argon2,ldap,oauth2,rabbitmq,cheroot]==$VERSION" \
     && /venv/bin/pip install --no-cache-dir git+https://github.com/johnspade/Radicale-DecSync.git@4b6a005daddbe598035a1ff4609257a4d304e931 \
-    && apt-get remove --purge -y gcc python3-dev libffi-dev libc-dev-bin \
-    && apt-get -y autoremove \
     && rm -rf /var/cache/apt/archives /var/lib/apt/lists \
     && addgroup --gid $BUILD_GID radicale \
     && adduser --uid $BUILD_UID --disabled-password --disabled-login --shell /bin/false --no-create-home --ingroup radicale radicale \

@@ -58,3 +58,21 @@ def test_data_folder_writable(host):
     assert host.file(folder).user == "radicale"
     assert host.file(folder).group == "radicale"
     assert host.file(folder).mode == 0o770
+
+
+def test_extras_importable(host):
+    # pip only warns on an unknown extra, so a renamed/removed Radicale extra
+    # would silently drop its dependency from the image.
+    host.check_output(
+        "/venv/bin/python -c 'import bcrypt, argon2, ldap3, requests, pika, cheroot'"
+    )
+
+
+def test_http_served_by_cheroot(host):
+    response = host.run(
+        "curl --silent --show-error --fail --retry 10 --retry-connrefused "
+        "--retry-delay 1 --include http://localhost:5232/.web/"
+    )
+    assert response.rc == 0, response.stderr
+    assert response.stdout.startswith("HTTP/1.1 200")
+    assert "Server: Cheroot/" in response.stdout
